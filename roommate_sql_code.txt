@@ -1,0 +1,380 @@
+______________Table Creation________________
+
+1. users table creation 
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    age INT,
+    gender ENUM('male','female','other'),
+    phone VARCHAR(20),
+    email VARCHAR(150) UNIQUE,
+    occupation VARCHAR(100)
+);
+
+2. room_listings table creation
+CREATE TABLE room_listings (
+room_id INT AUTO_INCREMENT PRIMARY KEY,
+    posted_by INT NOT NULL,
+    location VARCHAR(200),
+    rent DECIMAL(10,2),
+    room_type VARCHAR(50),
+    occupancy VARCHAR(50),
+    available_from DATE,
+    
+    FOREIGN KEY (posted_by) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+3. room_images table creation
+CREATE TABLE room_images (
+    image_id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    image_url VARCHAR(300),
+
+    FOREIGN KEY (room_id) REFERENCES room_listings(room_id)
+        ON DELETE CASCADE
+);
+
+4. preferences table creation
+CREATE TABLE preferences (
+    pref_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    gender_preference ENUM('male','female','any'),
+    age_range VARCHAR(20),
+    food_preference VARCHAR(50),
+    smoking_allowed ENUM('yes','no'),
+    pet_friendly ENUM('yes','no'),
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+5. roommate_requests Table Creation
+CREATE TABLE roommate_requests (
+    request_id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    user_id INT NOT NULL,
+    request_date DATE,
+    status ENUM('pending','approved','rejected'),
+
+    FOREIGN KEY (room_id) REFERENCES room_listings(room_id)
+        ON DELETE CASCADE,
+        
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+6. matches table cratation 
+CREATE TABLE matches (
+    match_id INT AUTO_INCREMENT PRIMARY KEY,
+    user1_id INT NOT NULL,
+    user2_id INT NOT NULL,
+    match_date DATE,
+
+    FOREIGN KEY (user1_id) REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (user2_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+7. reviews Table creation 
+CREATE TABLE reviews (
+    review_id INT AUTO_INCREMENT PRIMARY KEY,
+    reviewer_id INT NOT NULL,
+    room_id INT NOT NULL,
+    user_id INT NOT NULL,
+    rating INT CHECK (rating BETWEEN 1 AND 5),
+
+    FOREIGN KEY (reviewer_id) REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (room_id) REFERENCES room_listings(room_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+8. messages Table creation 
+CREATE TABLE messages (
+    message_id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_id INT NOT NULL,
+    receiver_id INT NOT NULL,
+    message_text TEXT,
+    sent_time DATETIME,
+
+    FOREIGN KEY (sender_id) REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (receiver_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+9. payments Table creation 
+CREATE TABLE payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    amount DECIMAL(10,2),
+    date DATE,
+    status ENUM('success','pending','failed'),
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+10. reports Table Creation
+CREATE TABLE reports (
+    report_id INT AUTO_INCREMENT PRIMARY KEY,
+    reported_by INT NOT NULL,
+    user_id INT NOT NULL,
+    reason TEXT,
+    date DATE,
+
+    FOREIGN KEY (reported_by) REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+
+____________________Data Insertion in Table____________________________
+
+1. In User Table 
+INSERT INTO users (user_id, name, age, gender, phone, email, occupation) VALUES
+(1, 'Rahul Sharma', 24, 'male', '9876543210', 'rahul@gmail.com', 'Engineer'),
+(2, 'Priya Verma', 22, 'female', '9876501234', 'priya@gmail.com', 'Student'),
+(3, 'Amit Singh', 27, 'male', '9988776655', 'amit@gmail.com', 'Designer'),
+(4, 'Neha Kapoor', 25, 'female', '8877665544', 'neha@gmail.com', 'Teacher'),
+(5, 'Rohan Das', 23, 'male', '9765432188', 'rohan@gmail.com', 'Developer'),
+(6, 'Simran Kaur', 26, 'female', '9988123344', 'simran@gmail.com', 'HR'),
+(7, 'Vikas Mehta', 28, 'male', '9876612345', 'vikas@gmail.com', 'Accountant'),
+(8, 'Pooja Jain', 24, 'female', '9090908080', 'pooja@gmail.com', 'Artist'),
+(9, 'Sagar Joshi', 29, 'male', '9123456789', 'sagar@gmail.com', 'Banker'),
+(10, 'Anita Singh', 23, 'female', '9345678901', 'anita@gmail.com', 'Student'),
+(11, 'Harsh Patel', 26, 'male', '9988121234', 'harsh@gmail.com', 'Chef'),
+(12, 'Kajal Gupta', 25, 'female', '9123987654', 'kajal@gmail.com', 'Writer');
+
+2. In room_listings table
+INSERT INTO room_listings (room_id, posted_by, location, rent, room_type, occupancy, available_from) VALUES
+(1, 1, 'Pune - Wakad', 8500, '1BHK', 'Single', '2025-03-01'),
+(2, 3, 'Mumbai - Andheri', 12000, 'Shared Room', 'Double', '2025-02-20'),
+(3, 4, 'Delhi - Rohini', 9000, 'Private Room', 'Single', '2025-03-10'),
+(4, 6, 'Bengaluru - Whitefield', 10000, '2BHK', 'Double', '2025-03-05'),
+(5, 7, 'Hyderabad - Gachibowli', 7000, 'Shared Room', 'Triple', '2025-03-15'),
+(6, 8, 'Chennai - Velachery', 7500, 'Private Room', 'Single', '2025-02-28');
+
+3. In room_images Table
+INSERT INTO room_images (image_id, room_id, image_url) VALUES
+(1, 1, 'room1_img1.jpg'),
+(2, 1, 'room1_img2.jpg'),
+(3, 2, 'room2_img1.jpg'),
+(4, 2, 'room2_img2.jpg'),
+(5, 3, 'room3_img1.jpg'),
+(6, 4, 'room4_img1.jpg'),
+(7, 4, 'room4_img2.jpg'),
+(8, 5, 'room5_img1.jpg'),
+(9, 5, 'room5_img2.jpg'),
+(10, 6, 'room6_img1.jpg'),
+(11, 6, 'room6_img2.jpg'),
+(12, 3, 'room3_img2.jpg');
+
+4. In preferences Table
+INSERT INTO preferences (pref_id, user_id, gender_preference, age_range, food_preference, smoking_allowed, pet_friendly) VALUES
+(1, 1, 'any', '20-30', 'Veg', 'no', 'yes'),
+(2, 2, 'female', '20-28', 'Veg', 'no', 'no'),
+(3, 3, 'any', '22-32', 'Non-Veg', 'yes', 'yes'),
+(4, 4, 'female', '20-27', 'Veg', 'no', 'yes'),
+(5, 5, 'male', '20-30', 'Non-Veg', 'yes', 'no'),
+(6, 6, 'any', '23-29', 'Veg', 'no', 'no'),
+(7, 7, 'male', '25-35', 'Non-Veg', 'yes', 'yes'),
+(8, 8, 'female', '21-30', 'Veg', 'no', 'yes'),
+(9, 9, 'any', '24-35', 'Non-Veg', 'yes', 'no'),
+(10, 10, 'female', '20-26', 'Veg', 'no', 'yes');
+
+5. In roommate_requests Table
+INSERT INTO roommate_requests (request_id, room_id, user_id, request_date, status) VALUES
+(1, 1, 2, '2025-02-01', 'pending'),
+(2, 1, 3, '2025-02-02', 'approved'),
+(3, 2, 4, '2025-02-05', 'rejected'),
+(4, 2, 5, '2025-02-10', 'approved'),
+(5, 3, 6, '2025-02-12', 'pending'),
+(6, 4, 7, '2025-02-15', 'approved'),
+(7, 5, 8, '2025-02-18', 'pending'),
+(8, 6, 9, '2025-02-20', 'approved'),
+(9, 4, 10, '2025-02-22', 'rejected'),
+(10, 3, 11, '2025-02-23', 'approved'),
+(11, 5, 12, '2025-02-24', 'pending'),
+(12, 6, 1, '2025-02-25', 'approved');
+
+6. In matches Table
+INSERT INTO matches (match_id, user1_id, user2_id, match_date) VALUES
+(1, 1, 2, '2025-02-03'),
+(2, 3, 4, '2025-02-07'),
+(3, 5, 6, '2025-02-13'),
+(4, 7, 8, '2025-02-16'),
+(5, 9, 10, '2025-02-21'),
+(6, 11, 12, '2025-02-26');
+
+7. In reviews Table
+INSERT INTO reviews (review_id, reviewer_id, room_id, user_id, rating) VALUES
+(1, 2, 1, 1, 5),
+(2, 3, 1, 1, 4),
+(3, 4, 2, 3, 3),
+(4, 5, 2, 3, 5),
+(5, 6, 3, 4, 4),
+(6, 7, 4, 6, 5),
+(7, 8, 5, 7, 4),
+(8, 9, 6, 8, 3),
+(9, 10, 4, 6, 4),
+(10, 11, 3, 4, 5);
+
+8. In messages Table
+INSERT INTO messages (message_id, sender_id, receiver_id, message_text, sent_time) VALUES
+(1, 1, 2, 'Hi, is the room available?', '2025-02-01 10:00:00'),
+(2, 2, 1, 'Yes, it is!', '2025-02-01 10:05:00'),
+(3, 3, 4, 'Can we schedule a visit?', '2025-02-02 11:00:00'),
+(4, 4, 3, 'Sure, let me know your time.', '2025-02-02 11:10:00'),
+(5, 5, 6, 'Interested in sharing room.', '2025-02-03 09:00:00'),
+(6, 6, 5, 'Let’s talk.', '2025-02-03 09:10:00'),
+(7, 7, 8, 'Room still available?', '2025-02-04 12:00:00'),
+(8, 8, 7, 'Yes!', '2025-02-04 12:05:00'),
+(9, 9, 10, 'Can you share rent details?', '2025-02-05 13:00:00'),
+(10, 10, 9, 'Sure!', '2025-02-05 13:05:00'),
+(11, 11, 12, 'Looking for a roommate.', '2025-02-06 14:00:00'),
+(12, 12, 11, 'Me too.', '2025-02-06 14:05:00'),
+(13, 2, 3, 'Is room in Andheri?', '2025-02-07 15:00:00'),
+(14, 3, 2, 'Yes.', '2025-02-07 15:10:00'),
+(15, 4, 1, 'When can I visit?', '2025-02-08 16:00:00');
+
+9. In payments Table
+INSERT INTO payments (payment_id, user_id, amount, date, status) VALUES
+(1, 1, 500.00, '2025-02-01', 'success'),
+(2, 2, 450.00, '2025-02-02', 'success'),
+(3, 3, 700.00, '2025-02-03', 'pending'),
+(4, 4, 550.00, '2025-02-04', 'failed'),
+(5, 5, 800.00, '2025-02-05', 'success'),
+(6, 6, 450.00, '2025-02-06', 'success'),
+(7, 7, 600.00, '2025-02-07', 'pending'),
+(8, 8, 500.00, '2025-02-08', 'success'),
+(9, 9, 700.00, '2025-02-09', 'success'),
+(10, 10, 550.00, '2025-02-10', 'failed');
+
+10. In reports Table
+INSERT INTO reports (report_id, reported_by, user_id, reason, date) VALUES
+(1, 2, 1, 'User was rude in messages', '2025-02-01'),
+(2, 3, 4, 'Payment issues', '2025-02-03'),
+(3, 5, 6, 'Fake profile details', '2025-02-05'),
+(4, 7, 8, 'Did not show up for visit', '2025-02-07'),
+(5, 9, 10, 'Spamming messages', '2025-02-09'),
+(6, 11, 12, 'Misbehaviour', '2025-02-10'),
+(7, 4, 3, 'Provided wrong rent info', '2025-02-11');
+
+
+_____________________Top Queries on This Project_________________________
+
+1. Show all room listings
+SELECT *
+FROM room_listings;
+
+2. Show all users
+SELECT *
+FROM users;
+
+3. Show all messages between two users
+SELECT *
+FROM messages
+WHERE (sender_id = 1 AND receiver_id = 2)
+   OR (sender_id = 2 AND receiver_id = 1)
+ORDER BY sent_time;
+
+4. how all payments done by a user
+select * 
+from payments
+where user_id =1
+order by date desc;
+
+5. Find rooms available in a specific city
+select *
+from room_listings
+where location="Pune - Wakad";
+
+6. Find users who have similar preferences
+select u.user_id, u.name, p.gender_preference, p.food_preference
+from users u inner join preferences p
+on u.user_id = p.user_id
+WHERE p.gender_preference = 'Any'
+AND p.food_preference = 'Veg';
+
+7. Find pending roommate requests
+SELECT r.request_id, r.room_id, r.user_id, r.request_date, r.status
+FROM roommate_requests r
+WHERE r.status = 'Pending';
+
+8. List all matches of a user
+SELECT m.match_id, m.user1_id, m.user2_id, m.match_date
+FROM matches m
+WHERE m.user1_id = 1 OR m.user2_id = 1;
+
+9. Top-rated users (based on reviews)
+select u.user_id, u.name, avg(rating) as AVG_rating
+from users u inner join reviews r
+on u.user_id = r.user_id
+group by u.user_id, u.name
+ORDER BY avg_rating DESC;
+
+10. Rooms with images count
+SELECT rl.room_id, rl.location, rl.rent,
+       COUNT(ri.image_id) AS total_images
+FROM room_listings rl LEFT JOIN room_images ri 
+ON rl.room_id = ri.room_id
+GROUP BY rl.room_id;
+
+11. Users who sent most messages
+SELECT u.user_id, u.name,
+       COUNT(m.message_id) AS total_messages_sent
+FROM users u JOIN messages m 
+ON u.user_id = m.sender_id
+GROUP BY u.user_id, u.name
+ORDER BY total_messages_sent DESC;
+
+12. Payment summary for each user
+select u.user_id, u.name, sum(p.amount) as total_paid, count(p.payment_id) as total_trasaction 
+from usres u left join payments p
+on u.user_id = p.user_id
+GROUP BY u.user_id, u.name
+ORDER BY total_paid DESC;
+
+13. Most requested rooms (roommate requests count)
+SELECT rl.room_id, rl.location, rl.rent,
+       COUNT(rr.request_id) AS request_count
+FROM room_listings rl LEFT JOIN roommate_requests rr 
+ON rl.room_id = rr.room_id
+GROUP BY rl.room_id
+ORDER BY request_count DESC;
+
+14. Most active users (messages + requests combined)
+SELECT u.user_id, u.name,
+       COALESCE(msg_count.total_messages, 0) +
+       COALESCE(req_count.total_requests, 0) AS activity_score
+FROM users u LEFT JOIN (
+    SELECT sender_id, COUNT(*) AS total_messages
+    FROM messages
+    GROUP BY sender_id
+) msg_count ON u.user_id = msg_count.sender_id
+LEFT JOIN (
+    SELECT user_id, COUNT(*) AS total_requests
+    FROM roommate_requests
+    GROUP BY user_id
+) req_count ON u.user_id = req_count.user_id
+ORDER BY activity_score DESC;
+
+15. 
+
+
+
+
+
+
+
